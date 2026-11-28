@@ -15,6 +15,7 @@ packaging, icons, settings, background jobs) serves every plugin here.
 | `epubveri/` | epubveri for calibre (Edit Book tool) | [epubveri](https://github.com/veripublica/epubveri), an EPUB validator | `epubveri-vX.Y.Z` | [375293](https://www.mobileread.com/forums/showthread.php?t=375293) |
 | `epubveri-library/` | epubveri library for calibre (library action) | epubveri | `epubveri-library-vX.Y.Z` | [375207](https://www.mobileread.com/forums/showthread.php?t=375207) |
 | `kepubverto/` | kepubverto for calibre | [kepubverto](https://github.com/veripublica/kepubverto), EPUB to KEPUB for Kobo | `kepubverto-vX.Y.Z` | [375915](https://www.mobileread.com/forums/showthread.php?t=375915) |
+| `epubsana/` | epubsana for calibre | [epubsana](https://github.com/veripublica/epubsana), EPUB repair | `epubsana-vX.Y.Z` | [376411](https://www.mobileread.com/forums/showthread.php?t=376411) |
 
 The two epubveri plugins moved here from
 [epubveri-plugins](https://github.com/veripublica/epubveri-plugins) (a plain
@@ -34,8 +35,6 @@ All three plugins ask for their icon with `get_icons('plugin.png', PLUGIN_NAME)`
 calibre 9.18). The library plugin's setting `button` (`menu`, the default;
 `selection`; `library`, which always asks) decides what the body of its
 toolbar button does; the arrow always opens the menu.
-
-A plugin for [epubsana](https://github.com/veripublica/epubsana) comes next.
 
 What a plugin here does not do:
 
@@ -220,6 +219,92 @@ on the calibre book, in the family's yellow. `make_icon.py` draws it from the
 glyph outline; no font is in the plugin. A user's own
 `<config>/resources/images/kepubverto/plugin.png` replaces it.
 
+## epubsana for calibre
+
+### What it does
+
+It repairs one library book with epubsana: the defects epubveri reports
+where there is exactly one correct repair that keeps the content as it is.
+Unlike the other plugins it **changes a book**, so the reader sees every
+repair before it is made, and the book as it was is kept.
+
+Menu (the toolbar button and its arrow both open it):
+
+- *Repair the selected book…*: one book selected, no repair in progress.
+- *Put back the EPUB from before the repair…*: when epubsana has repaired the
+  selected book.
+- *Settings*.
+
+### The rounds
+
+1. The book's EPUB is copied to a temporary folder and hashed. epubsana plans
+   on the copy (`--dry-run --format json`), as a background job.
+2. The plan window lists each proposed fix with a tick box: `auto_safe`
+   ticked, `confirm_needed` not. The fixes sit under one line per tier
+   (*Safe (n)*, *Check first (n)*, in plan order inside each), whose
+   tristate tick box ticks or clears the whole tier: a book with a hundred
+   findings is not ticked line by line, and ticking them all is still done
+   with the tier's name in view. There is no tick-everything box. Selecting
+   a fix shows the finding it repairs, epubsana's `rationale` and each
+   file's change note.
+3. epubsana applies the ticked ones (`--apply <indices> -o <tmp>`), then
+   plans again on the repaired file. If it proposes more, the window comes
+   back for round 2, with *Keep what is done* and *Discard everything*.
+   Up to five rounds.
+4. Only at the end is the library written, once, on the GUI thread.
+
+Why rounds (measured with epubsana 0.44.0, 2026-11-28): a fatal finding hides
+what is behind it. A document with an undeclared `&nbsp;` and an empty
+`<title>` is proposed only the entity fix; the empty title is proposed once
+the entity is repaired. Exit codes: 0 and 1 carry an envelope (1 = the book
+is not valid yet); 2 carries one only when the book could not be read, and
+otherwise stderr is the reason.
+
+### What reaches the library
+
+Thread 376411, option A (post #2), as JSWolf asked in #3:
+
+- The repaired file replaces the EPUB in the same record (`add_format`,
+  `run_hooks=False`). Metadata, annotations and device data stay with the
+  book.
+- The file before the **first** repair is kept once and never overwritten:
+  as `ORIGINAL_EPUB` when the book has none (calibre's `save_original_format`,
+  as Polish and Convert do; calibre's Restore in Book details puts it back),
+  otherwise as the data file `data/epubsana/before-repair.epub`, and the
+  existing ORIGINAL_EPUB is left alone. `save_original_format` itself would
+  overwrite an existing ORIGINAL_EPUB, hence the check. A later repair keeps
+  nothing new while that copy is still there with its recorded SHA-256.
+- `data/epubsana/repairs.json` records each repair (date, plugin and
+  epubsana versions, the fixes applied and reverted, SHA-256 before and
+  after) and where the copy is.
+- Before writing, the library EPUB is hashed again; if it changed since the
+  plan, nothing is written.
+- A KEPUB on the book was made from the old EPUB; the report says so.
+
+The plugin needs calibre's data files (`add_extra_files`); without them it
+says so and does not start.
+
+*Put back* restores the kept copy: `restore_original_format` for
+ORIGINAL_EPUB, or the data file copied in as the EPUB and then sent to
+calibre's trash. It refuses when the copy is gone or its hash changed, and
+warns when the EPUB was edited after the repair.
+
+### The binary and settings
+
+As kepubverto's: `<config>/plugins/epubsana-data/`, download from
+`releases/latest`, checked against `SHA256SUMS.txt`, re-hashed before every
+run, an update check at most hourly. Minimum epubsana 0.44.0, the first with
+`data.rationale`. One setting: *Check for a newer epubsana*.
+
+Developed and tested on calibre 9.19 on macOS, with epubsana 0.44.0.
+`minimum_calibre_version` is 6.0, the first with `qt.core`; a calibre
+without data files is told so and the repair does not start.
+
+### Icon
+
+`plugin.png`: epubsana for Sigil's plus (two round-capped strokes, 7 units)
+on the calibre book, drawn by `make_icon.py`.
+
 ## Layout
 
 ```
@@ -239,6 +324,9 @@ kepubverto/
   forum.py               stages the published zip for the MobileRead post
   tests/test_plugin.py
   CHANGELOG.md, README.md
+epubsana/                same shape; in place of convert.py, results.py, export.py:
+  repair.py              the session's rounds, writing back, the record, putting back (no Qt)
+  dialog.py              the plan window
 ```
 
 ## Tests
