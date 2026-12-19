@@ -306,7 +306,7 @@ As kepubverto's: `<config>/plugins/epubsana-data/`, download from
 run, an update check at most hourly. Minimum epubsana 0.44.0, the first with
 `data.rationale`. One setting: *Check for a newer epubsana*.
 
-Developed and tested on calibre 9.19 on macOS, with epubsana 0.44.0.
+Developed and tested on calibre 9.21 on macOS, with epubsana 0.53.0.
 `minimum_calibre_version` is 6.0, the first with `qt.core`; a calibre
 without data files is told so and the repair does not start.
 

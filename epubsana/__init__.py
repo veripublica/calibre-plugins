@@ -14,7 +14,7 @@ from calibre.customize import InterfaceActionBase
 PLUGIN_NAME = 'epubsana'
 #: A literal tuple: calibre's plugin index reads it with an AST parse, and a
 #: release that forgets to bump it is invisible as an update.
-PLUGIN_VERSION_TUPLE = (0, 1, 0)
+PLUGIN_VERSION_TUPLE = (0, 2, 0)
 PLUGIN_VERSION = '.'.join(str(part) for part in PLUGIN_VERSION_TUPLE)
 
 #: The oldest epubsana this plugin runs: 0.44.0 is the first release whose

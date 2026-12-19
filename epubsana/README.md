@@ -23,7 +23,7 @@ the repair, in the plugin's menu, restores either.
 
 The first repair downloads epubsana from its GitHub releases and checks it,
 so it needs an internet connection; after that the plugin works offline. I
-develop and test it with calibre 9.19 on macOS.
+develop and test it with calibre 9.21 on macOS.
 
 The detail is in [AGENTS.md](../AGENTS.md). Questions and problems are
 welcome in the [MobileRead thread](https://www.mobileread.com/forums/showthread.php?t=376411)
