@@ -182,6 +182,23 @@ class StubKeyboard(object):
         self.registered.append(unique_name)
 
 
+def saved_layout(test, tool, version):
+    """`saveState` of a stub tool's window, taken the way calibre takes it.
+
+    calibre saves the layout from a window on screen. Since Qt 6.12,
+    `saveState` writes a dock in a window that was never shown as closed
+    (measured with calibre 9.21, Qt 6.12.1). A stub window is never shown, so
+    without this every saved layout says "closed": the round trip fails, and
+    the test that the panel starts closed passes without proving anything. So
+    the window is shown here, but not drawn on the screen.
+    """
+    from qt.core import Qt
+    tool.window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    tool.window.show()
+    test.addCleanup(tool.window.close)
+    return bytes(tool.window.saveState(version))
+
+
 def stub_tool():
     """An `EpubVeriTool` with a window and a keyboard but no editor.
 
@@ -1779,7 +1796,7 @@ class ResultsDockTests(PinnedPrefs, unittest.TestCase):
         first.window.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea,
                                    first._dock)
         first._dock.show()
-        state = bytes(first.window.saveState(version))
+        state = saved_layout(self, first, version)
         self.assertTrue(state)
 
         second = stub_tool()
@@ -1804,7 +1821,7 @@ class ResultsDockTests(PinnedPrefs, unittest.TestCase):
         first.window.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea,
                                    first._dock)
         first._dock.show()
-        state = bytes(first.window.saveState(version))
+        state = saved_layout(self, first, version)
 
         nameless = stub_tool()
         nameless.create_action()
@@ -1836,7 +1853,7 @@ class ResultsDockTests(PinnedPrefs, unittest.TestCase):
         first.window.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea,
                                    first._dock)
         first._dock.show()
-        state = bytes(first.window.saveState(version))
+        state = saved_layout(self, first, version)
 
         second = stub_tool()
         second.create_action()
