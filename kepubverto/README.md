@@ -19,7 +19,7 @@ have.
 
 The first conversion downloads kepubverto from its GitHub releases and checks
 it, so it needs an internet connection; after that the plugin works offline.
-I develop and test it with calibre 9.17 on macOS.
+I develop and test it with calibre 9.21 on macOS.
 
 What each setting and each line of the report means is in
 [AGENTS.md](../AGENTS.md). Questions and problems are welcome in the

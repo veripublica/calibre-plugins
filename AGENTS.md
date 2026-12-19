@@ -217,7 +217,7 @@ example, not a measurement of the output plugin.
 
 ### Compatibility
 
-Developed and tested on calibre 9.17 on macOS. `minimum_calibre_version` is
+Developed and tested on calibre 9.21 on macOS. `minimum_calibre_version` is
 6.0 because `qt.core` arrived with calibre 6; it is not a claim about testing.
 Platforms: Windows, macOS, Linux, wherever a kepubverto build exists.
 
