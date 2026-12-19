@@ -206,6 +206,6 @@ defect the sibling plugins have had was found by a person clicking.
 GPL-3.0-only, like everything in this repository. calibre is GPL-3 and this
 plugin imports it, so for this one it is required rather than chosen.
 
-epubveri itself is AGPL-3.0-only OR commercial. This plugin never links it — it
+epubveri itself is AGPL-3.0-only. This plugin never links it — it
 runs it as a subprocess over its documented JSON envelope — and ships no copy
 of it, so the package conveys no AGPL code.

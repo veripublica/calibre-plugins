@@ -6,7 +6,7 @@
 """Get a trustworthy epubsana binary onto the user's machine.
 
 **No binary is shipped inside the plugin zip, and that is a licence decision
-as much as a size one.** epubsana is AGPL-3.0-only OR commercial; this plugin
+as much as a size one.** epubsana is AGPL-3.0-only; this plugin
 is GPL-3.0-only. The plugin only runs the binary as a subprocess and the
 user's own machine fetches it from the project's releases, so a plugin package
 distributes no AGPL code at all.

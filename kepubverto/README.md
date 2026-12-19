@@ -27,6 +27,6 @@ What each setting and each line of the report means is in
 or in [Issues](https://github.com/veripublica/calibre-plugins/issues).
 
 The plugin is GPL-3.0-only ([LICENSE](../LICENSE)). kepubverto itself is
-AGPL-3.0-only or commercial; the plugin runs it as a separate program and
+AGPL-3.0-only; the plugin runs it as a separate program and
 ships none of it. The icon's k is drawn from KF Libron Bold by Nico Verbruggen
 (SIL Open Font License); no font is included.

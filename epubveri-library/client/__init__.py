@@ -18,8 +18,8 @@ library scan holds the binary open for ten minutes and Windows will not let
 anything overwrite a running executable.
 
 It talks to epubveri as a **subprocess over its documented JSON envelope**, and
-never links it. That keeps the licences apart (epubveri is AGPL-3.0-only OR
-commercial; this plugin is GPL-3.0-only) and it is why no epubveri binary is
+never links it. That keeps the licences apart (epubveri is AGPL-3.0-only;
+this plugin is GPL-3.0-only) and it is why no epubveri binary is
 shipped inside the plugin zip: the user's machine fetches it from the
 project's own releases and verifies it.
 """

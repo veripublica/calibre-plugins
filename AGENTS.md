@@ -42,7 +42,7 @@ What a plugin here does not do:
   from that tool's GitHub release, verifies it against the release's
   `SHA256SUMS.txt`, and runs it as a separate program, reading its JSON
   envelope. No binary is ever shipped in a plugin zip. The tools are
-  AGPL-3.0-only or commercial; the plugins are GPL-3.0-only (they import
+  AGPL-3.0-only; the plugins are GPL-3.0-only (they import
   calibre, which is GPL-3), and running a separate program keeps the two
   apart.
 - **It never judges the book itself.** Outcomes and reasons are the tool's. A
