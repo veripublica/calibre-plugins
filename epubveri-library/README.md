@@ -22,7 +22,7 @@ books are checked at once.
 
 The first scan downloads epubveri from its GitHub releases and checks it, so
 it needs an internet connection; after that the plugin works offline. I
-develop and test it with calibre 9.14 on macOS.
+develop and test it with calibre 9.21 on macOS.
 
 Install the zip tagged epubveri-library-v from
 [Releases](https://github.com/veripublica/calibre-plugins/releases?q=epubveri-library-v&expanded=true)

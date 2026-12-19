@@ -505,7 +505,7 @@ for minutes, and Windows does not let a running executable be replaced, so a
 shared file could be updated under a scan. Both plugins name the epubveri
 version they used.
 
-Developed and tested on calibre 9.14 on macOS; users run it elsewhere,
+Developed and tested on calibre 9.21 on macOS; users run it elsewhere,
 including on a Windows library of about 18,000 books.
 `minimum_calibre_version` is 6.0, the first with `qt.core`.
 

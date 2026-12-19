@@ -1,6 +1,6 @@
 # Changelog — epubveri library for calibre
 
-## [Unreleased]
+## [0.6.0] — 2026-12-19
 
 - **When the plugin updates epubveri, it links to what changed.** The plugin
   fetches new epubveri releases by itself, so you never had to update it, but
