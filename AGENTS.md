@@ -25,8 +25,7 @@ Unchanged for users: plugin names (`epubveri`, `epubveri library`), import
 names, `JSONConfig` keys (`plugins/epubveri`, `plugins/epubveri_library`), data
 folders (`epubveri-data`, `epubveri-library-data`), zip names, MobileRead
 threads, and version numbers, which continue. Both are in calibre's plugin
-index, which installs the first `.zip` on each thread's first post. Their
-detail is still in their own READMEs. The root `icon.py` of the old repository
+index, which installs the first `.zip` on each thread's first post. The root `icon.py` of the old repository
 became each plugin's `make_icon.py`, geometry unchanged.
 
 All three plugins ask for their icon with `get_icons('plugin.png', PLUGIN_NAME)`
@@ -305,6 +304,200 @@ without data files is told so and the repair does not start.
 `plugin.png`: epubsana for Sigil's plus (two round-capped strokes, 7 units)
 on the calibre book, drawn by `make_icon.py`.
 
+## epubveri for calibre
+
+### What it does
+
+An Edit Book tool, **Validate with epubveri**. It checks the book open in
+the editor with epubveri and reports; it changes nothing. epubveri needs no
+Java, answers in under a second and uses epubcheck's message ids. What is
+validated is what the editor holds, unsaved edits included, not the file on
+disk. Doitsu's own epubveri plugin for calibre is older; if this one
+misbehaves, it is the one to fall back to.
+
+The toolbar button validates when clicked. Its arrow opens *Validate now*,
+*Show the results panel* and *epubveri settings…*. The settings are the same
+page as Preferences → Plugins → epubveri → Customize, and changing one
+re-lists the run already there instead of validating again.
+
+### The results dock
+
+The results are a dock (`objectName` `epubveri-results-dock`, which must
+never change), beside Check Book and the File browser. It is built in
+`create_action`, because calibre's `Main.__init__` runs `create_actions()`
+before `create_docks()` and queues `restore_state` with
+`QTimer.singleShot(0, …)`. So calibre remembers where the dock was put; the
+plugin stores nothing. That order was checked in calibre 6.0, 7.0, 8.0 and
+9.14.
+
+The dock is hidden at startup even when the last session ended with it open
+(thiago.eec and Doitsu, MobileRead 374940 #20, #21): a second deferred close
+runs after `restore_state`, so the position is remembered but the visibility
+is not. A panel showing findings is never closed by it. A validation brings
+the dock up; **a clean book does not**, it says so in a message box. A panel
+already open is refilled either way, so it never shows the previous book's
+findings. While a validation runs, the status bar says what is happening.
+
+Each row has the severity, file, line, column and message, labelled `ERROR`,
+`WARNING`, `USAGE` or `ADVISORY`. Activating a row opens the file and puts
+the cursor on the exact character, as Check Book does; the position within
+the line is used, not shown. Rows arrive severest first, in book order
+inside each severity. A column header re-sorts (severity by rank, line as a
+number); the opening order is the setting `sort`: `severity` (default),
+`severity-low` or `document`, the words of epubveri's `--sort`. Rows are
+tinted by severity in Doitsu's colours: red for fatal and error, yellow for
+warning, cyan for info, usage and advisory.
+
+Ctrl+C copies the selected rows as tab-separated lines. The right-click menu
+has *Copy*, *Copy everything*, *Select all*, *Save all rows as CSV…*, *Save
+selected rows as CSV…*, *Save epubveri's full report as JSON…* (the whole
+envelope, unfiltered) and *epubveri settings…*. Every CSV field is quoted.
+Files are named after the book and what they hold:
+`<book>-epubveri-all-57.csv`, `…-selected-3.csv`, `…-selected-line-85.csv`
+for one row, `…-report-63.json`.
+
+Only fatals, errors and warnings decide VALID or NOT VALID, as in epubcheck.
+Advisories (`ADV-*`) are epubveri's own checks and never change the verdict.
+
+### Settings
+
+`JSONConfig('plugins/epubveri')`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `autoupdate` | on | Check for a newer epubveri. Off stops every request; the line saying the copy is over a month old stays. |
+| `show_usage` | on | List usage notes (epubcheck's `-u`). |
+| `show_advisory` | on | List epubveri's `ADV-*` findings. |
+| `sort` | `severity` | The order the panel opens in. |
+| `panel_theme` | `auto` | The panel's background: follow calibre's theme, or light or dark. |
+| `row_colors` | `theme` | Severity tints follow the background, or stay the pale set in both. |
+
+All three switches are on, so out of the box calibre and Sigil report a book
+the same way. A display switch makes the panel shorter, never quieter: the
+summary says how many findings are not listed and where the setting is.
+Neither can hide an error or a warning.
+
+### The binary
+
+On first use the plugin downloads the epubveri binary for the platform
+(about 3 MB) from `releases/latest` and checks it against the release's
+`SHA256SUMS.txt` before it runs. An update check reads 842 bytes at most
+once an hour. calibre imports a plugin straight from its zip and never
+unpacks it, so the binary lives in `<config>/plugins/epubveri-data/`. Not
+`epubveri`: Doitsu's plugin writes its binary to a **file** of that name on
+Linux and macOS. A folder of that name left by this plugin's 0.2.0 is moved
+on first use.
+
+Developed and tested on calibre 9.14 on macOS; users run it elsewhere.
+`minimum_calibre_version` is 6.0, the first with `qt.core`.
+
+## epubveri library for calibre
+
+### What it does
+
+A library action, **epubveri library**. It validates the whole library, or
+the selected books, as a background job, and ranks **defects, not books**.
+The editor plugin answers what is wrong with one book; this one answers
+which books share a problem.
+
+A list of books with an error count was built first and dropped after it was
+measured on a real library: a fatal column was always empty (epubveri does
+not escalate a recoverable fault); the books with the highest counts trip
+one rule thousands of times, so sorting by count puts the least interesting
+book first; and about half of a real library is invalid, a third of that by
+one or two findings. So the report has one row per message id (message,
+what it says, severity, books, findings), ordered by how many books carry
+it.
+
+Select a row and **Show affected books** marks them and filters the library
+view; double-clicking a book opens it in Edit Book. The report window stays
+open meanwhile. **Export…** writes the report as shown, or one row per book
+and defect (book id, title, message, severity, count); both follow the
+window's filter.
+
+Every report says what it is a report of: date and time, duration, books at
+once, epubveri version, plugin version, calibre, operating system and core
+count. They are under the summary, at the top of both CSVs and under **Copy
+→ What this scan was**.
+
+### The menu
+
+The toolbar button's body opens the menu by default, because nothing on it
+says whether a click would check three books or three thousand. The setting
+`button` (`menu`, `selection`, `library`, which asks first; JSWolf, 375207
+#37) changes the body; the arrow always opens the menu.
+
+- *Check the whole library*, *Check the selected books*.
+- *Show the last report*: the last report, without re-reading a book, after
+  a restart too.
+- *Show books with no EPUB*: the books a scan counted but could not check.
+- *Compare with the previous scan*: one row per rule, books before and
+  after, and the change; rules that did not move are hidden until asked
+  for. If the two scans used different epubveri versions, the window says
+  so.
+- *Show the books with no errors*: marks and filters to them. **No errors,
+  not no findings**: most valid books carry a usage note (an NCX, an OPF 2
+  guide), so "nothing reported" would be nearly empty. A book with a warning
+  is in this list. Books with no EPUB or that could not be read are not.
+- *Clear the marks it left*: only this plugin's marks.
+- *Stop the running check*: through calibre's job manager, as the Jobs
+  panel's own button does. Books in flight finish; what was found is
+  reported.
+- *Settings*.
+
+Each entry is greyed out when there is nothing for it to do, and each can be
+given a shortcut under Preferences → Advanced → Shortcuts (no default).
+Cancelling a scan still shows what it found. Only books with an EPUB format
+are checked; the others are counted and reported.
+
+A scan takes about 0.2 s a book. Measured on 385 books: epubcheck 758 s,
+epubveri 69 s (epubveri's `docs/BENCHMARK.md`).
+
+### What the report ranks
+
+Fatals and errors always; warnings by default. Usage notes and advisories
+are fetched but not ranked by default: the table ranks defects, and a usage
+note names a feature, not a fault (`CSS-028`, an `@font-face`, would top any
+library). One tick box in the window adds them; the window says how many
+findings the filter leaves out. A box re-sorts, never re-scans. Advisories
+never change a verdict.
+
+### Settings
+
+`JSONConfig('plugins/epubveri_library')`, separate from the editor's:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `autoupdate` | on | Check for a newer epubveri, at most hourly, never during a scan. |
+| `show_warning` | on | Rank warnings. |
+| `show_usage` | off | Rank usage notes. |
+| `show_advisory` | off | Rank advisories. |
+| `button` | `menu` | What a click on the button's body does. |
+| `workers` | 0 | Books validated at once; 0 is automatic, worked out from the machine and the library, keeping two cores free. |
+
+### Saved scans
+
+The last two whole-library scans are kept on disk, filed under calibre's id
+for the library, so a report is never shown against another library's books
+and two scans can be compared. A scan of selected books is shown but not
+kept. The saved scans hold the titles of the books each defect was found in;
+the settings page says how much is stored and can delete it. A 474-book
+library takes about 20 KB compressed, an 18,000-book one under 1 MB.
+
+### The binary
+
+Its own copy, in `<config>/plugins/epubveri-library-data/`, with its install
+record (`install.json`) beside it: downloaded from `releases/latest`,
+checked against `SHA256SUMS.txt` before extraction and re-hashed before
+every scan. Not shared with the editor plugin: a scan holds the binary open
+for minutes, and Windows does not let a running executable be replaced, so a
+shared file could be updated under a scan. Both plugins name the epubveri
+version they used.
+
+Developed and tested on calibre 9.14 on macOS; users run it elsewhere,
+including on a Windows library of about 18,000 books.
+`minimum_calibre_version` is 6.0, the first with `qt.core`.
+
 ## Layout
 
 ```
@@ -327,6 +520,9 @@ kepubverto/
 epubsana/                same shape; in place of convert.py, results.py, export.py:
   repair.py              the session's rounds, writing back, the record, putting back (no Qt)
   dialog.py              the plan window
+epubveri/                one main.py: the tool, the results dock, the settings page
+epubveri-library/        action.py, scan.py (the job), results.py, compare.py,
+                         store.py (saved scans), config.py, install.py
 ```
 
 ## Tests
@@ -339,8 +535,10 @@ calibre-debug kepubverto/tests/test_plugin.py
 
 (on macOS, `/Applications/calibre.app/Contents/MacOS/calibre-debug`). Set
 `KEPUBVERTO_BINARY` to a kepubverto binary to include the tests that run the
-real converter; without it they are skipped. A release needs them all run,
-none skipped.
+real converter; without it they are skipped. `EPUBVERI_BINARY` and
+`EPUBSANA_BINARY` do the same for the other plugins, which also
+find a copy the plugin already installed in calibre's configuration folder. A release
+needs them all run, none skipped.
 
 A headless script against a throwaway library must wait about 15 s before it
 exits, or calibre 9's background page counter prints tracebacks into a
@@ -358,7 +556,8 @@ python3 kepubverto/build.py      # → dist/kepubverto/kepubverto_calibre_vX.Y.Z
 
 The zip has `__init__.py`, `plugin-import-name-kepubverto.txt`, `plugin.png`
 and `LICENSE` at its root, and no tests, build or forum scripts, icon script,
-`__pycache__`, README, CHANGELOG or binary.
+`__pycache__`, README, CHANGELOG or binary. The epubveri zips carry their
+README and CHANGELOG, as they always did.
 
 Each plugin is released on its own, by hand; there are no workflows. The
 version is `PLUGIN_VERSION_TUPLE` in the plugin's `__init__.py`, a literal
