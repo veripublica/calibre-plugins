@@ -1,5 +1,15 @@
 # Changelog: epubsana for calibre
 
+## [Unreleased]
+
+### Added
+
+- **When the plugin updates epubsana, it links to what changed.** The plugin
+  fetches new epubsana releases by itself, which often bring new repairs, but
+  until now it said so only for a few seconds in the status bar. After an
+  update, the repair window says "updated epubsana 0.52.0 to 0.53.0 — what's
+  new", and the link opens epubsana's release notes.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

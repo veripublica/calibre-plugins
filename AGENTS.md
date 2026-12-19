@@ -35,6 +35,17 @@ calibre 9.18). The library plugin's setting `button` (`menu`, the default;
 `selection`; `library`, which always asks) decides what the body of its
 toolbar button does; the arrow always opens the menu.
 
+Each plugin updates its tool by itself, so a calibre user would never hear of
+a release. After an automatic update, the plugin says so once, on the run
+that updated: "updated <tool> A to B — what's new", the link going to
+`https://github.com/veripublica/<tool>/releases` (every release's notes,
+newest first, so an update that skipped versions is covered). `note_html` in
+`install.py` (`_note_html` in epubveri's `main.py`) builds it; a first
+install or a reinstall gets no link. It appears in epubveri's results panel
+under the summary (or in the message for a clean book), in epubveri
+library's report window, in kepubverto's conversion report, and in
+epubsana's first repair window (or the message when nothing is proposed).
+
 What a plugin here does not do:
 
 - **It does not contain the tool it runs.** It downloads the tool's binary

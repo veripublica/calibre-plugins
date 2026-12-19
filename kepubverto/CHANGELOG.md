@@ -8,6 +8,11 @@
   folder of calibre's configuration folder (Preferences / Advanced / Miscellaneous /
   Open calibre configuration folder) and restart calibre; without one the
   plugin's own icon is used.
+- **When the plugin updates kepubverto, it links to what changed.** The plugin
+  fetches new kepubverto releases by itself, so you never had to update it,
+  but you also never heard what was new. After an update, the conversion
+  report says "updated kepubverto 0.9.0 to 0.9.1 — what's new", and the link
+  opens kepubverto's release notes.
 
 ## [0.1.2] - 2026-10-25
 

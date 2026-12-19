@@ -171,6 +171,9 @@ class Session(object):
         #: The newest repaired file, or None while nothing is applied.
         self.result_path = None
         self.tool_version = ''
+        #: What the install said before this repair (an update, a copy over
+        #: a month old), for the first window to show. Set by the action.
+        self.install_note = None
 
     # Both run on the job's thread.
 

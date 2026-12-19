@@ -179,6 +179,26 @@ def update_note(before, after):
     return 'updated kepubverto'
 
 
+#: Where a user reads what changed: every release's notes, newest first, so an
+#: update that skipped versions is covered too.
+RELEASES_URL = 'https://github.com/%s/releases' % bin_mod.REPO
+
+
+def note_html(note):
+    """`note` as rich text for a label, or None for no note.
+
+    An update gets a link to the release notes. The plugin updates kepubverto by
+    itself, so without the link a calibre user would never hear what changed.
+    """
+    if not note:
+        return None
+    from html import escape
+    text = escape(note)
+    if note.startswith('updated '):
+        text += ' \u2014 <a href="%s">what\u2019s new</a>' % RELEASES_URL
+    return text
+
+
 def version_failure(path):
     """A sentence if the binary is older than this plugin needs, else None.
 

@@ -32,6 +32,7 @@ from calibre.gui2 import error_dialog, info_dialog
 
 from calibre_plugins.epubveri_library import PLUGIN_VERSION
 from calibre_plugins.epubveri_library import config as cfg
+from calibre_plugins.epubveri_library import install
 
 #: Column order. `BOOKS` before `FINDINGS` because the first is the ranking and
 #: the second is the detail — a row on 181 books matters whether it fires once
@@ -109,6 +110,14 @@ class ResultsDialog(QDialog):
         font.setPointSizeF(max(8.0, font.pointSizeF() - 1.0))
         self.conditions.setFont(font)
         layout.addWidget(self.conditions)
+        #: What the install did before this scan (an update, a copy over a
+        #: month old), on its own line because an update links to what
+        #: changed, and the summary is plain text.
+        self.note = QLabel(self)
+        self.note.setTextFormat(Qt.TextFormat.RichText)
+        self.note.setOpenExternalLinks(True)
+        self.note.setWordWrap(True)
+        layout.addWidget(self.note)
 
         self.table = QTreeWidget(self)
         self.table.setHeaderLabels(list(_HEADERS))
@@ -247,9 +256,9 @@ class ResultsDialog(QDialog):
         if report.unreadable:
             parts.append('%d could not be read' % len(report.unreadable))
         line = ' · '.join(parts)
-        if report.note:
-            line += '\n' + report.note
         self.summary.setText(line)
+        self.note.setText(install.note_html(report.note) or '')
+        self.note.setVisible(bool(report.note))
         self.conditions.setText(
             ' · '.join('%s %s' % (label, value)
                        for label, value in report.conditions()))

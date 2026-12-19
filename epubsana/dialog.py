@@ -25,6 +25,7 @@ from qt.core import (QAbstractItemView, QDialog, QDialogButtonBox, QLabel,
                      QPushButton, QSplitter, QTextBrowser, QTreeWidget,
                      QTreeWidgetItem, QVBoxLayout, Qt)
 
+from calibre_plugins.epubsana import install
 from calibre_plugins.epubsana.repair import counts_text
 
 APPLY, FINISH, DISCARD = 'apply', 'finish', 'discard'
@@ -119,6 +120,14 @@ class PlanDialog(QDialog):
                           % counts_text(plan.counts('before')), self)
         findings.setStyleSheet('color: palette(mid);')
         layout.addWidget(findings)
+        if session.install_note and not later:
+            #: An update links to what changed: the plugin fetches epubsana
+            #: by itself, so this is where a user hears of a new release.
+            self.note = QLabel(install.note_html(session.install_note), self)
+            self.note.setTextFormat(Qt.TextFormat.RichText)
+            self.note.setOpenExternalLinks(True)
+            self.note.setWordWrap(True)
+            layout.addWidget(self.note)
 
         splitter = QSplitter(Qt.Orientation.Vertical, self)
         self.tree = QTreeWidget(splitter)

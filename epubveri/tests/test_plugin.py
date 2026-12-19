@@ -463,6 +463,31 @@ class PolicyTests(unittest.TestCase):
                          'reinstalled epubveri 0.13.4')
         self.assertEqual(plugin._update_note('', ''), 'updated epubveri')
 
+    def test_an_update_links_to_what_changed(self):
+        """The plugin updates epubveri by itself, so the note is where a calibre
+        user hears of a release; it links every release's notes, newest first,
+        which covers an update that skipped versions."""
+        html = plugin._note_html('updated epubveri 0.1.0 to 0.2.0')
+        self.assertIn('updated epubveri 0.1.0 to 0.2.0', html)
+        self.assertIn('href="https://github.com/veripublica/epubveri/releases"',
+                      html)
+        for quiet in ('installed epubveri', 'reinstalled epubveri 0.2.0'):
+            self.assertNotIn('<a ', plugin._note_html(quiet), quiet)
+        self.assertIsNone(plugin._note_html(None))
+        self.assertIn('&lt;b&gt;', plugin._note_html('a copy <b> old'))
+
+    def test_the_panel_links_an_update_on_its_own_line(self):
+        tool = stub_tool()
+        panel = plugin.ResultsPanel(tool)
+        panel.show_results([Finding('error')], 'summary', None,
+                           'updated epubveri 0.58.0 to 0.59.0')
+        self.assertFalse(panel.notice.isHidden())
+        self.assertTrue(panel.notice.openExternalLinks())
+        self.assertIn('/epubveri/releases', panel.notice.text())
+        self.assertEqual(panel.summary.text(), 'summary')
+        panel.show_results([Finding('error')], 'next book')
+        self.assertTrue(panel.notice.isHidden())
+
     def test_a_changed_binary_is_reported_and_names_the_file(self):
         """Verifying at download proves what arrived, not what runs. And the
         message has to name the file to delete: it used to say "the plugin

@@ -190,6 +190,7 @@ class EpubsanaAction(InterfaceAction):
             return error_dialog(self.gui, TITLE,
                                 'The book could not be read: %s' % exc,
                                 show=True)
+        self.session.install_note = note
         self._run('epubsana: planning "%s"' % title, repair.plan_step,
                   (self.session,), self.planned)
 
@@ -233,11 +234,17 @@ class EpubsanaAction(InterfaceAction):
         plan = job.result['plan']
         if not plan.outcome('proposed'):
             self._end()
-            return info_dialog(
-                self.gui, TITLE,
-                'epubsana proposes no repair for "%s". Findings in the book: '
-                '%s.' % (session.title, repair.counts_text(
-                    plan.counts('before'))), show=True)
+            message = ('epubsana proposes no repair for "%s". Findings in '
+                       'the book: %s.' % (session.title, repair.counts_text(
+                           plan.counts('before'))))
+            if session.install_note:
+                # Rich text only with a note: an update links to what
+                # changed. Without one the message stays plain, so a title
+                # is never read as markup.
+                from html import escape
+                message = '%s<br><br>%s' % (
+                    escape(message), install.note_html(session.install_note))
+            return info_dialog(self.gui, TITLE, message, show=True)
         self._ask(session, plan)
 
     def applied(self, job):

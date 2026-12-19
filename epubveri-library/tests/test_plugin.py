@@ -577,6 +577,22 @@ class ScanTests(unittest.TestCase):
         self.assertTrue(0 < seen[1][0] < 1)
 
 
+class NoteTests(unittest.TestCase):
+
+    def test_an_update_links_to_what_changed(self):
+        """The plugin updates epubveri by itself, so the note is where a calibre
+        user hears of a release; it links every release's notes, newest first,
+        which covers an update that skipped versions."""
+        html = install.note_html('updated epubveri 0.1.0 to 0.2.0')
+        self.assertIn('updated epubveri 0.1.0 to 0.2.0', html)
+        self.assertIn('href="https://github.com/veripublica/epubveri/releases"',
+                      html)
+        for quiet in ('installed epubveri', 'reinstalled epubveri 0.2.0'):
+            self.assertNotIn('<a ', install.note_html(quiet), quiet)
+        self.assertIsNone(install.note_html(None))
+        self.assertIn('&lt;b&gt;', install.note_html('a copy <b> old'))
+
+
 class InstallRecordTests(unittest.TestCase):
     """The shared record, which is what makes one binary serve two plugins."""
 
@@ -694,6 +710,16 @@ class DialogTests(PinnedPrefs, unittest.TestCase):
         self.assertEqual(dialog.table.topLevelItemCount(), 2)
         dialog.usage.setChecked(True)
         self.assertEqual(dialog.table.topLevelItemCount(), 3)
+
+    def test_an_update_note_links_to_what_changed(self):
+        report = self._report()
+        report.note = 'updated epubveri 0.58.0 to 0.59.0'
+        dialog = self._dialog(report)
+        self.assertFalse(dialog.note.isHidden())
+        self.assertTrue(dialog.note.openExternalLinks())
+        self.assertIn('/epubveri/releases', dialog.note.text())
+        self.assertNotIn('updated', dialog.summary.text())
+        self.assertTrue(self._dialog(self._report()).note.isHidden())
 
     def test_the_most_widespread_row_is_first(self):
         dialog = self._dialog(self._report())

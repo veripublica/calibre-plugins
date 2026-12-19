@@ -328,6 +328,19 @@ class BinaryTests(unittest.TestCase):
 
 class InstallTests(unittest.TestCase):
 
+    def test_an_update_links_to_what_changed(self):
+        """The plugin updates epubsana by itself, so the note is where a calibre
+        user hears of a release; it links every release's notes, newest first,
+        which covers an update that skipped versions."""
+        html = install.note_html('updated epubsana 0.1.0 to 0.2.0')
+        self.assertIn('updated epubsana 0.1.0 to 0.2.0', html)
+        self.assertIn('href="https://github.com/veripublica/epubsana/releases"',
+                      html)
+        for quiet in ('installed epubsana', 'reinstalled epubsana 0.2.0'):
+            self.assertNotIn('<a ', install.note_html(quiet), quiet)
+        self.assertIsNone(install.note_html(None))
+        self.assertIn('&lt;b&gt;', install.note_html('a copy <b> old'))
+
     def test_the_data_folder_name(self):
         self.assertEqual(os.path.basename(install.data_dir(create=False)),
                          'epubsana-data')
@@ -663,6 +676,22 @@ class DialogTests(LibraryTest):
             dialog.items[1][0].setCheckState(0, Qt.CheckState.Checked)
             dialog._apply()
             self.assertEqual(dialog.choice, ('apply', [2]))
+        finally:
+            session.cleanup()
+
+    def test_the_first_window_links_an_update_and_later_ones_do_not(self):
+        qt_app()
+        from calibre_plugins.epubsana.dialog import PlanDialog
+        session = self.lib.session(FakeRun([]))
+        try:
+            session.install_note = 'updated epubsana 0.52.0 to 0.53.0'
+            session.plans.append(self.plan())
+            dialog = PlanDialog(None, session, self.plan())
+            self.assertTrue(dialog.note.openExternalLinks())
+            self.assertIn('/epubsana/releases', dialog.note.text())
+            session.plans.append(self.plan())
+            later = PlanDialog(None, session, self.plan())
+            self.assertFalse(hasattr(later, 'note'))
         finally:
             session.cleanup()
 

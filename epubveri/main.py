@@ -212,6 +212,26 @@ def _update_note(before, after):
     return 'updated epubveri'
 
 
+#: Where a user reads what changed: every release's notes, newest first, so an
+#: update that skipped versions is covered too.
+_RELEASES_URL = 'https://github.com/%s/releases' % bin_mod.REPO
+
+
+def _note_html(note):
+    """`note` as rich text for a label, or None for no note.
+
+    An update gets a link to the release notes. The plugin updates epubveri by
+    itself, so without the link a calibre user would never hear what changed.
+    """
+    if not note:
+        return None
+    from html import escape
+    text = escape(note)
+    if note.startswith('updated '):
+        text += ' \u2014 <a href="%s">what\u2019s new</a>' % _RELEASES_URL
+    return text
+
+
 def _data_dir():
     """Where the epubveri binary lives. **Not the plugin's own folder.**
 
@@ -703,6 +723,15 @@ class ResultsPanel(QWidget):
         self.summary.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse)
         layout.addWidget(self.summary)
+        #: What the install did before this run (an update, a copy over a
+        #: month old), on its own line: an update links to what changed, and
+        #: the summary is plain text that copies as it reads.
+        self.notice = QLabel('', self)
+        self.notice.setTextFormat(Qt.TextFormat.RichText)
+        self.notice.setOpenExternalLinks(True)
+        self.notice.setWordWrap(True)
+        self.notice.hide()
+        layout.addWidget(self.notice)
 
         self.items = QTreeWidget(self)
         # The first column had no name while nothing could sort by it.
@@ -759,7 +788,7 @@ class ResultsPanel(QWidget):
         self.items.itemDoubleClicked.connect(self.go_to)
         layout.addWidget(self.items)
 
-    def show_results(self, findings, summary, envelope=None):
+    def show_results(self, findings, summary, envelope=None, notice=None):
         """Replace what is displayed. One panel, reused.
 
         The dialog this replaces was created afresh each run and the old one
@@ -768,6 +797,8 @@ class ResultsPanel(QWidget):
         a single object, so the same guarantee comes from clearing it.
         """
         self.summary.setText(summary)
+        self.notice.setText(_note_html(notice) or '')
+        self.notice.setVisible(bool(notice))
         # Kept for the JSON export, which hands over the whole report rather
         # than the rows that survived the display settings.
         self.envelope = envelope
@@ -1588,8 +1619,6 @@ class EpubVeriTool(Tool):
                         'display settings (the epubveri toolbar button’s '
                         'menu, or Preferences → Plugins → Customize).'
                         % hidden)
-        if update_note:
-            summary += '\n[%s]' % update_note
 
         self.status(verdict, timeout=10)
 
@@ -1604,9 +1633,17 @@ class EpubVeriTool(Tool):
         # is neither opened nor raised.
         dock = self._ensure_dock()
         self._validated = True
-        self._panel.show_results(shown, summary, envelope)
+        self._panel.show_results(shown, summary, envelope, update_note)
         if not shown:
-            return info_dialog(self.gui, 'epubveri', summary, show=True)
+            message = summary
+            if update_note:
+                # Rich text, so the update can link to what changed; the
+                # summary's line breaks have to be spelled out for that.
+                from html import escape
+                message = '%s<br><br>%s' % (
+                    escape(summary).replace('\n', '<br>'),
+                    _note_html(update_note))
+            return info_dialog(self.gui, 'epubveri', message, show=True)
         # One dock, cleared and refilled. The dialog this replaces had to
         # close its predecessor by hand or validating three times left three
         # windows, two of them describing a book that had since been edited.

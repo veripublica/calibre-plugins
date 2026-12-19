@@ -17,8 +17,10 @@ version is the first thing anyone helping will ask for.
 
 from qt.core import (QAbstractItemView, QApplication, QDialog,
                      QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel,
-                     QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
+                     QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout,
+                     Qt)
 
+from calibre_plugins.kepubverto import install
 from calibre_plugins.kepubverto.convert import OUTCOME_LABELS, OUTCOME_ORDER
 
 COLUMNS = ('Book', 'Result', 'Detail')
@@ -42,7 +44,12 @@ class ResultsDialog(QDialog):
         conditions.setStyleSheet('color: palette(mid);')
         layout.addWidget(conditions)
         if report.note:
-            layout.addWidget(QLabel(report.note, self))
+            #: Rich text, for the link to what changed after an update.
+            self.note = QLabel(install.note_html(report.note), self)
+            self.note.setTextFormat(Qt.TextFormat.RichText)
+            self.note.setOpenExternalLinks(True)
+            self.note.setWordWrap(True)
+            layout.addWidget(self.note)
 
         self.table = QTableWidget(self)
         self.table.setColumnCount(len(COLUMNS))

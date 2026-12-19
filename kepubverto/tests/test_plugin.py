@@ -352,6 +352,19 @@ class BinaryTests(unittest.TestCase):
 
 class InstallTests(unittest.TestCase):
 
+    def test_an_update_links_to_what_changed(self):
+        """The plugin updates kepubverto by itself, so the note is where a calibre
+        user hears of a release; it links every release's notes, newest first,
+        which covers an update that skipped versions."""
+        html = install.note_html('updated kepubverto 0.1.0 to 0.2.0')
+        self.assertIn('updated kepubverto 0.1.0 to 0.2.0', html)
+        self.assertIn('href="https://github.com/veripublica/kepubverto/releases"',
+                      html)
+        for quiet in ('installed kepubverto', 'reinstalled kepubverto 0.2.0'):
+            self.assertNotIn('<a ', install.note_html(quiet), quiet)
+        self.assertIsNone(install.note_html(None))
+        self.assertIn('&lt;b&gt;', install.note_html('a copy <b> old'))
+
     def test_the_data_folder_name(self):
         self.assertEqual(os.path.basename(install.data_dir(create=False)),
                          'kepubverto-data')
@@ -660,6 +673,15 @@ class ResultsTests(unittest.TestCase):
                                lambda ids, label: shown.append(ids))
         dialog.show_selected()
         self.assertEqual(shown, [[2, 3]])
+
+    def test_an_update_note_links_to_what_changed(self):
+        qt_app()
+        from calibre_plugins.kepubverto.results import ResultsDialog
+        report = self.report()
+        report.note = 'updated kepubverto 0.9.0 to 0.9.1'
+        dialog = ResultsDialog(None, report, lambda ids, label: None)
+        self.assertTrue(dialog.note.openExternalLinks())
+        self.assertIn('/kepubverto/releases', dialog.note.text())
 
 
 class ActionTests(unittest.TestCase):

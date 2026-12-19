@@ -1,5 +1,13 @@
 # Changelog — epubveri library for calibre
 
+## [Unreleased]
+
+- **When the plugin updates epubveri, it links to what changed.** The plugin
+  fetches new epubveri releases by itself, so you never had to update it, but
+  you also never heard what was new. After an update, the report says
+  "updated epubveri 0.58.0 to 0.59.0 — what's new" on its own line, and the
+  link opens epubveri's release notes.
+
 ## [0.5.4] — 2026-11-20
 
 - **The plugin now lives in
