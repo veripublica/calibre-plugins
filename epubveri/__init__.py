@@ -9,7 +9,7 @@
 from calibre.customize import EditBookToolPlugin
 
 PLUGIN_NAME = 'epubveri'
-PLUGIN_VERSION_TUPLE = (0, 4, 6)
+PLUGIN_VERSION_TUPLE = (0, 5, 0)
 PLUGIN_VERSION = '.'.join(str(part) for part in PLUGIN_VERSION_TUPLE)
 
 
@@ -47,8 +47,8 @@ class EpubVeriPlugin(EditBookToolPlugin):
     )
     #: Set by what the code imports, not by what has been tried: `qt.core`
     #: arrived with calibre 6 (before that it was `PyQt5.Qt`), so 6.0 is the
-    #: oldest release this can load on at all. **It has only ever been run on
-    #: 9.14**, which the README says plainly rather than letting the number
+    #: oldest release this can load on at all. **It is developed and tested on
+    #: the newest calibre only (9.21 now)**, which the README says plainly rather than letting the number
     #: here imply a range of tested versions.
     minimum_calibre_version = (6, 0, 0)
 

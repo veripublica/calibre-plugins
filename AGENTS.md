@@ -399,7 +399,7 @@ unpacks it, so the binary lives in `<config>/plugins/epubveri-data/`. Not
 Linux and macOS. A folder of that name left by this plugin's 0.2.0 is moved
 on first use.
 
-Developed and tested on calibre 9.14 on macOS; users run it elsewhere.
+Developed and tested on calibre 9.21 on macOS; users run it elsewhere.
 `minimum_calibre_version` is 6.0, the first with `qt.core`.
 
 ## epubveri library for calibre

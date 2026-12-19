@@ -20,7 +20,7 @@ colours.
 
 The first validation downloads epubveri from its GitHub releases and checks
 it, so it needs an internet connection; after that the plugin works offline.
-I develop and test it with calibre 9.14 on macOS. Doitsu's epubveri plugin
+I develop and test it with calibre 9.21 on macOS. Doitsu's epubveri plugin
 for calibre is older; if this one misbehaves, try that one.
 
 Install the zip tagged epubveri-v from

@@ -3,7 +3,7 @@
 Versioned independently of the Sigil plugin and of epubveri itself. The version
 calibre shows comes from `PLUGIN_VERSION_TUPLE` in `__init__.py`.
 
-## [Unreleased]
+## [0.5.0] — 2026-12-19
 
 - **When the plugin updates epubveri, it links to what changed.** The plugin
   fetches new epubveri releases by itself, so you never had to update it, but
